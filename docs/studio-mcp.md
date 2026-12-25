@@ -64,7 +64,7 @@ A trailing question mark marks optional arguments. The server provides types, en
 | get_selection | — | Read current deck, card, face and selected layers. |
 | get_template | back?, deck_id, template_id | Inspect template and flattened properties of its editable layers in bottom-to-top order. |
 | import_asset | path, revision | Embed a PNG, JPEG, GIF or WebP image. |
-| import_excel | apply?, deck_id?, new_deck?, path, revision, sheet? | Read an XLSX worksheet. Defaults to preview. Specify deck_id for replacement or new_deck=true for a new deck. Use apply=true after reviewing. |
+| import_excel | apply?, deck_id?, merge?, new_deck?, path, revision, sheet? | Read an XLSX worksheet. Defaults to preview. Specify deck_id and merge=true to keep omitted rows, deck_id alone for replacement or new_deck=true for a new deck. Use apply=true after reviewing. |
 | import_font | deck_id, path, revision | Embed a TTF, OTF, WOFF or WOFF2 in one deck. |
 | layer_schema | — | Read all accepted layer properties, defaults, coordinates and bindings. |
 | list_assets | — | List built-in and embedded images with usage counts. |

@@ -31,13 +31,13 @@ impl Studio {
             let entries=match topic{
                 Topic::Design=>[
                     ("Shared templates","Select a template to preview it. Editing a layer changes all linked cards. Duplicate the template and assign the copy to make a one-card variant."),
-                    ("Canvas","Use Layout to show panels or restore the workspace. Search the inspector by key or value. Choose a result to jump, press Enter for the first match or Esc to clear. Shift-click layers to move or resize together. Group in the inspector and reuse via Components. Hover a layer row to hide it with the eye or lock it with the padlock. Active icons stay visible. Right-click a layer name for stacking commands. Hold Alt to bypass snapping. Select a shape and use Edit points to adjust its outline. Escape exits point editing."),
+                    ("Canvas","Scroll to zoom. Middle-drag or hold Space and drag to pan. Open the percentage menu to fit or place guides. Use arrow keys to nudge. Use Layout to show panels or restore the workspace. Search the inspector by key or value. Choose a result to jump, press Enter for the first match or Esc to clear. Shift-click layers to move or resize together. Group in the inspector and reuse via Components. Hover a layer row to hide it with the eye or lock it with the padlock. Active icons stay visible. Right-click a layer name for stacking commands. Hold Alt to bypass snapping. Select a shape and use Edit points to adjust its outline. Escape exits point editing."),
                     ("Drawing","Select an image before Draw to anchor strokes to it. Choose Whole card for freehand marks. Drawings belong to this card and face. Erase stroke removes an entire line."),
                     ("Shortcuts","Ctrl+S saves. Ctrl+Shift+S saves a copy. Ctrl+Z and Ctrl+Y undo and redo. F1 opens help. Unsaved work is backed up every minute. File → Recover autosave opens a copy.")],
                 Topic::Data=>[
                     ("Card data","Set deck dimensions, defaults and paper in Card data. Set Copies to the quantity you want printed."),
-                    ("Spreadsheet","Use Fill to copy one cell across a range. Add fields from Columns. Drag a header divider to resize, double-click it to fit one column, or choose Fit all. Click an ID to select a card. Use a field as the source of a text or image layer. Compact cells accept names or #IDs."),
-                    ("Excel","Save a spreadsheet as XLSX. Choose Excel → Import worksheet. Import to a new deck or replace the current card list. Matching IDs retain drawings. Inspect removals before applying."),
+                    ("Spreadsheet","Use Fill to copy one cell across a range. Add fields from Columns. Drag a header divider to resize, double-click it to fit one column, or choose Fit all. Right-click a thumbnail or ID to manage a card. Click a header to sort or right-click to filter. In Range, drag across cells, copy or paste a block, or fill down. F2 edits one cell. Use a field as the source of a text or image layer. Compact cells accept names or #IDs."),
+                    ("Excel","Import XLSX, CSV or TSV. Merge by ID to keep omitted cards or replace to remove them. Matching IDs retain drawings. Inspect removals before applying."),
                     ("Generate sample data","Copy the prompt below, add a game idea, then paste the tab-separated result into Excel.")],
                 Topic::Assets=>[
                     ("Images","Import multiple images in Library. A purple outline marks the selection. Numbers show references. Choose an image layer to change its fixed artwork, or Card data to change one card."),
@@ -48,7 +48,7 @@ impl Studio {
                     ("Review","Preflight checks text and image fields. Use Proof for a large view. Switch faces or decks, then Edit card to return. Statistics shows unique cards and printed quantities."),
                     ("PNG","Choose Export PNG to create a new folder with two files per unique card. 300 dpi is a good starting point."),
                     ("Duplex PDF","Print uses deck dimensions and copy counts. Check both sides of the last sheet. Save PDF, then print portrait at 100% with long-edge duplex."),
-                    ("Calibration","Test a single sheet first. Check the dimensions with a ruler and hold the sheet up to light to verify registration. Printer offsets can vary.")],
+                    ("Calibration","Print the Calibration PDF at actual size, portrait, long-edge duplex. Measure the 100 mm scale. Viewed from the back, adjust Page setup offsets right (+X) or down (+Y) to center the squares on the front crosses. Check the dimensions with a ruler and hold the sheet up to light to verify registration. Printer offsets can vary.")],
             };
             for (title,body) in entries{ui.strong(title);ui.label(body);ui.add_space(5.);}
             if *topic==Topic::Data && ui.button("Copy spreadsheet prompt").clicked(){ctx.copy_text(PROMPT.to_owned());}

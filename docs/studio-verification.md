@@ -4,28 +4,29 @@ The portable Windows x64 build includes CardWizardStudio.exe, the Wayfarers proj
 
 ## Local results
 
-- Through Phase 5C, debug and release each passed 58 regular tests with MCP enabled (56 library, one server and one integration test). Coverage includes inspector search and jump behavior, panel restoration, deck-size navigation, divider auto-fit, frozen IDs and headers, and layer selection, visibility, locking and ordering. The proof generator and performance benchmark are opt-in checks. Formatting and Clippy with warnings denied passed.
+- Studio v6 passed 71 regular tests in each of debug and release (69 library, one server, one stdio integration). Formatting and Clippy with warnings denied passed. The proof generator and performance benchmark run separately.
+- The v6 ZIP passed a fresh extraction test. Studio reported embedded font, project, workbook, PDF and PNG success. The packaged server advertised 66 tools. Both two-page calibration PDFs rendered with five registration targets and a 100 mm scale. Print at actual size using long-edge duplex. Check the ruler before correcting registration.
 - The [integrated workflow](../studio/src/workflow.rs) imports a web font and artwork, draws on the image, updates two decks via workbook sheets, undoes and redoes an import, reopens the native project and checks actual rendered pixels and print quantities. Other tests cover invalid files, migration, grouped edits, rules, preflight, autosave recovery, snapping, polygon editing, panel sizing, cancellation and duplex slots.
 - Phase 5C packaging and release proof generation passed locally. Earlier packaged-app checks follow.
 - Extracted the ZIP into a fresh temporary directory. The executable ran its headless smoke test outside the checkout. It embedded a bundled face, saved and reopened a project, compared the first worksheet against its source deck, produced a Letter PDF and decoded the front and back PNGs at 150 dpi.
 - Opened Wayfarers.cwstudio in the packaged desktop app with the native Windows picker. Checked gallery and preflight on Places, with six cards and zero warnings. Print preview showed ten copies on two sheets. The last Frostlake card appeared at top left with its special red back at top right. Exported from Save PDF through the Windows Save As dialog. The file matched the automated A4 proof byte for byte.
 - Poppler reported four pages for each paper size. Letter measured 612 × 792 points and A4 measured 595.276 × 841.89 points. Both files have 20 card placements of 180 × 252 points each, equivalent to 63.5 × 88.9 mm. The game produced 26 PNGs at 750 × 1050 pixels, 300 dpi, and an XLSX with three sheets.
-- Physical printer registration and scaling were not tested. The [CI workflow](../.github/workflows/studio.yml) includes a fresh runner with only the archive. The remote workflow has not been run. Interactive dialogs are checked on the local desktop.
+- Physical printer registration and scaling were not tested. The [CI workflow](../.github/workflows/studio.yml) includes a fresh runner with only the archive. Track the [verification branch runs](https://github.com/deranjer/card-wizard/actions/workflows/studio.yml?query=branch%3Acodex%2Fstudio-verification-v6). Interactive dialogs are checked on the local desktop.
 
 ## Performance sample
 
 One Windows release run used 2,000 cards referencing 24 different 512 × 512 JPEGs. The PDF timing uses a 24-card subset. Timings vary with the machine and artwork.
 
-| Measurement | Result |
-| --- | ---: |
-| Document snapshot, average over 50 | 0.152 ms |
-| Review layout and tessellation, average over 20 frames | 1.09 ms |
-| Save / reopen | 76 ms / 162 ms |
-| Embedded image bytes / JSON project bytes | 7,893,731 / 28,942,805 |
-| PDF, 48 sides at 300 dpi | 1.70 s |
-| Peak working set of the test process | 97.8 MiB |
+| Measurement | Integer arrays | Base64 |
+| --- | ---: | ---: |
+| Embedded JPEG bytes | 7,893,731 | 7,893,731 |
+| Project bytes | 28,945,214 | 10,828,782 |
+| Snapshot | 0.152 ms | 0.253 ms |
+| Review frame excluding GPU presentation | 1.29 ms | 1.62 ms |
+| Save / reopen | 69.1 / 163.4 ms | 21.6 / 76.6 ms |
+| PDF, 48 sides at 300 dpi | 1.82 s | 2.34 s |
 
-The JSON format expands raw image bytes into integer lists. This remains a storage cost on image-heavy games. The frame measurement excludes GPU presentation.
+The paired runs show a 63% smaller project with the same images. Version 6 reads the original byte arrays. Save a copy before upgrading. These individual runs do not establish a rendering speed improvement.
 
 ## Reproduce in PowerShell
 

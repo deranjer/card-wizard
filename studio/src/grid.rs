@@ -144,9 +144,13 @@ fn paste(
     }
     if !ids.is_empty() {
         let mut used = HashSet::new();
-        for c in &next.cards {
+        for (row, c) in next.cards.iter().enumerate() {
             if !used.insert(&c.id) {
-                return Err(format!("Duplicate card ID “{}” in ID column", c.id));
+                return Err(format!(
+                    "Duplicate card ID “{}” in ID column at deck row {}",
+                    c.id,
+                    row + 1
+                ));
             }
         }
         for local in next.overrides() {

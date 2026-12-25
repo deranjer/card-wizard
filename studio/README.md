@@ -7,7 +7,7 @@ Run CardWizardStudio.exe on Windows x64. The starter game opens immediately. Cho
 - Select a card, choose Front or Back and edit a shared template. The status bar reports how many cards use it. Duplicate and assign a template for a one-card variation.
 - Shift-click layers to move or resize them together. Use Group in the inspector. Components inserts independent copies of deck groups without copying card-specific ink. Lock protects an individual layer from direct edits. Hidden layers stay out of exports.
 - Use Color rule on text or a shape to match a card field exactly. Choose Draw for whole-card marks or clipped illustration strokes. Expand Edit strokes to recolor, resize or remove a line.
-- Use Spreadsheet → Columns for fields and Fill to repeat one cell across a row range. Use File → Excel to export one sheet per deck. Import one worksheet at a time, checking the review before applying. Matching IDs retain drawings. Omitted rows are removed when replacing a deck. Workbook references use names or #IDs. Save the Studio project to preserve designs, fonts and artwork.
+- Use Spreadsheet → Columns for fields and Fill to repeat one cell across a row range. Use File → Excel to export one sheet per deck. Review XLSX sheets or import CSV/TSV. Merge by ID keeps omitted cards. Matching IDs retain drawings. Omitted rows are removed when replacing a deck. Workbook references use names or #IDs. Save the Studio project to preserve designs, fonts and artwork.
 
 ## Review and production
 
@@ -15,7 +15,7 @@ Review deck → Preflight checks visible text boxes and missing image fields. Cl
 
 ## Saving
 
-Ctrl+S saves. Ctrl+Shift+S saves a copy. Ctrl+Z and Ctrl+Y undo and redo. This build writes .cwstudio version 5 and reads versions 1 through 5. Save a copy if you also use older builds. Legacy .cwiz files remain out of scope.
+Ctrl+S saves. Ctrl+Shift+S saves a copy. Ctrl+Z and Ctrl+Y undo and redo. This build writes .cwstudio version 6 and reads versions 1 through 6. Save a copy if you also use older builds. Legacy .cwiz files remain out of scope.
 
 Every minute, changed work gets a separate recovery snapshot under %LOCALAPPDATA%/CardWizardStudio/Recovery. Use File → Recover autosave to open a copy after a crash. Save it to a new project. Saving or discarding clears this session's snapshot. Older crash files can be removed manually after checking your saved copy.
 
@@ -70,3 +70,12 @@ Drag a header divider to resize the column on its left, or double-click to fit i
 Hover a layer row to reveal the eye and padlock. Hidden and locked layers keep their status icons visible. Click the crossed-out eye to show a layer or the closed padlock to unlock it. These controls affect the shared template and preserve your current selection.
 
 Drag a layer name to reorder it, or right-click for **Bring to front**, **Bring forward**, **Send backward** and **Send to back**. Locked layers cannot be dragged. Shift-click names to select multiple editable layers.
+
+## Editing a game
+
+- Right-click a thumbnail or spreadsheet ID to insert, duplicate, move, rename an ID, copy to another deck or delete. **Copies** changes print quantity. Update external spreadsheets after changing IDs. The deck picker can duplicate a design with or without its cards.
+- Click a column heading to sort the view or right-click to filter. **Reset view** restores deck order. Use **Range** to drag a rectangle or Shift+arrow to extend it. Tab and Enter move the active cell. F2 edits, Escape cancels. Copy and paste tab-separated blocks within visible rows. Fill down uses the top row. Undo reverts a block together.
+- Scroll to zoom and middle-drag or Space-drag to pan. Open the percentage menu to fit and add guides. Nudge with arrow keys. Shift-click layers for alignment or distribution. Check the scope before changing a shared layer. A card override can change visibility, color or opacity for one card.
+- Filter Library items and open their usage counts to find references. Relink by filename after moving sources. Review mappings when copying a card or a design to a deck of another size.
+- In print preview, open **Page setup** for spacing, safe area, edge-extended bleed and back offsets. **Batch PDF** creates separate PDFs for the selected decks. Check low-resolution and trim warnings before printing.
+- Print Calibration-Letter.pdf or Calibration-A4.pdf at actual size, portrait, long-edge duplex. Measure 100 mm from first tick to last. Hold up to light with the back toward you. Move the back squares toward the front crosses in millimeters. Positive X moves right and positive Y moves down. Regenerate **Calibration PDF** with the corrections and check again.

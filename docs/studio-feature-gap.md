@@ -2,9 +2,7 @@
 
 This is a source-level comparison of the Rust Studio, the original Go/Wails app and the Docked Studio prototype. The goal is to finish a game in one workspace, from card design through printed sheets. Equivalent workflows count even when controls have moved. See the [verification notes](studio-verification.md) for tests, measurements and remaining hardware checks.
 
-**Through Phase 5C**, the Rust app covers the planned native project, design, spreadsheet, review and export workflows. The biggest day-to-day gap is managing individual cards inside Studio. The original sheet could remove a row and change a card ID. Studio currently needs MCP for direct deletion and uses the ID cell for selection. The next phases below are recommendations.
-
-Studio writes `.cwstudio` version 5 and reads versions 1–5. Save As preserves a copy for older builds. The numbered feature sections farther down are an inventory, independent of the implementation phases.
+Studio writes **.cwstudio version 6** and reads versions 1 through 6. Use Save As to keep a copy for older builds. The phase list records delivery. The numbered sections below describe individual workflows.
 
 ## Completed since Phase 4
 
@@ -15,57 +13,21 @@ Studio writes `.cwstudio` version 5 and reads versions 1–5. Save As preserves 
 | [5B · Spreadsheet](../studio/src/sheet.rs) | Frozen header and ID column, full-height ID selection, drag sizing, double-click to fit, Fit all and saved widths. Deck dimensions link to size settings. |
 | [5C · Layers](../studio/src/panels.rs) | Hover eye and padlock, persistent hidden and locked indicators, independent row actions, layer count, drag ordering and a right-click ordering menu. |
 
-## Remaining gaps in existing workflows
+## Studio v6
 
-| Workflow | Evidence and consequence | Recommended decision |
+| Phase | How to use it | What to check |
 | --- | --- | --- |
-| Remove cards | The [original row](../frontend/src/components/spreadsheet/SheetRow.tsx) has a remove action. The [Studio sheet](../studio/src/sheet.rs) and Cards view can add cards but have no direct delete. [MCP](../studio/src/commands.rs) already removes cards and associated image strokes. | Share the deletion operation across the UI and MCP. Allow deletion of the last card while retaining its deck and templates. |
-| Change a card ID | The [original grid](../frontend/src/components/SpreadsheetView.tsx) supports ID edits. Studio IDs identify [image strokes](../studio/src/ink.rs), Excel matches and MCP targets. Changing Name leaves the ID intact. | Keep single-click selection. Add an explicit Change ID command, reject blank or duplicate IDs, migrate ink keys on both faces, and flag that old workbooks will still contain the old ID. |
-| Reuse a deck | MCP exposes `duplicate_deck` with or without cards. The desktop deck picker creates blank decks. | Offer both choices in the deck picker, preserving dimensions, fonts, columns and designs. Clear card-specific ink on an empty copy. |
-| Reference a template externally | The [original style editor](../frontend/src/components/StyleEditor.tsx) allowed editable style IDs. Studio uses stable numeric IDs scoped by face. [Excel](../studio/src/excel.rs) accepts names or #IDs. | Keep stable IDs. Show a copyable reference alongside template names. Consider an optional alias only if an existing workbook requires it. |
+| [5D · Cards and decks](../studio/src/card_menu.rs) | Right-click a thumbnail or ID for insert, duplicate, move, delete or Change ID. Use Copies for print quantities. Duplicate a deck with or without rows. Copy stable template references. | Duplicate a drawn card, rename its ID and delete the original. Both faces keep independent drawings. The selected card follows moves. Removing the last card preserves templates. Update external IDs separately. |
+| [5E · Spreadsheet](../studio/src/grid.rs) | Range supports rectangular selection, keyboard navigation, editing, TSV clipboard and fill down. Find cards, right-click headers to filter, click to sort and reset to print order. Review XLSX sheets, CSV or TSV. | Paste into filtered rows. One undo restores the block. Hidden cards and print order stay unchanged. Invalid references reject the entire block. Paste needs existing destination rows. |
+| [6 · Designer](../studio/src/canvas.rs) | Zoom, pan, fit, nudge, place persistent guides, align and distribute a selection. Rotate, adjust crops, apply gradients and image masks. Use brush presets, smoothing and stroke selection. Add field-based visibility or override a layer on one card. | Check both faces in preview and export. Pressure uses reported touch force when available. Physical pen behavior depends on the device and driver. |
+| [7 · Reuse](../studio/src/transfer.rs) | Filter images and fonts, follow usage counts, review missing links and relink by filename. Preview card or design mapping between decks, including size, fonts, fields and ID conflicts. Merge workbook updates by ID. | Copy between two different deck sizes. Inspect scaled designs and field bindings. Merge a partial sheet and verify omitted cards remain. |
+| [8 · Print and release](../studio/src/production.rs) | Page setup controls gap, margin, safe area, edge-extended bleed and duplex offsets. Review trim and image resolution warnings. Batch-export selected decks. Reopen recent projects, restore layout preferences and store embedded bytes as base64. | See [verification](studio-verification.md) for benchmark, packaging and CI. Letter and A4 calibration files are ready. Physical measurement is reserved for a later printer session. |
 
-## Recommended build order after 5C
+### Google Sheets synchronization assessment
 
-These are proposed milestones. The first two support maintaining a multi-deck game like Pathbreakers without round-tripping through Excel for routine edits.
+For occasional changes, paste a range or have Codex read the chosen sheet and apply reviewed MCP updates. For repeated exports use a stable text ID and merge. Replacement explicitly removes omitted cards. This keeps the native project authoritative for layouts and art.
 
-### 5D · Card and deck management
-
-- [ ] Share a card menu between the Cards strip and spreadsheet ID cells. Add insert before/after, duplicate, delete, change ID and move within the deck. Distinguish a new card from increasing Copies for printing.
-- [ ] Preserve both face assignments, custom fields, artwork and drawings when duplicating. Assign a unique ID and make the duplicate’s strokes independently editable.
-- [ ] Add deck duplication with or without cards, and expose template references. Keep one physical size per deck. Show those dimensions when choosing a destination.
-- [ ] Keep the selected card stable by ID when other rows change. On deletion of the selected card, choose the next available row or the empty-deck state. Use one undo step per command and keep MCP revisions in sync.
-
-**Acceptance check.** Duplicate a drawn card, change its ID, move it, delete the original and reopen the project. Verify both faces, artwork and drawings, undo/redo, Excel matching and MCP selection. Remove the last card and add a new one using deck defaults.
-
-### 5E · Spreadsheet editing at scale
-
-- [ ] Add an active cell and range selection, arrow/Tab/Enter navigation, Escape to cancel, and copy/paste of tab-separated blocks from Excel or Google Sheets. Preserve leading zeros and multiline text.
-- [ ] Validate counts, IDs, images and front/back references before applying a paste. Report row and column errors, prevent partial writes and undo the whole paste together.
-- [ ] Add find, column filters, temporary sorting and a clear view reset. Keep the selected card linked to the canvas. Make permanent reorder explicit because deck order drives numbering and print order.
-- [ ] Extend Fill to the selection. Make filtered-out rows and the number of affected cards explicit. Later, consider CSV/TSV files and reviewing several workbook sheets together. Today XLSX imports one sheet at a time.
-
-**Acceptance check.** Filter to one resource tier, paste into visible rows, undo, then clear the filter. Hidden cards, printed order and row-based footers must be unchanged. Reject an invalid reference with no edits.
-
-### 6 · Designer and illustration
-
-- [ ] Start with canvas zoom, pan, fit and keyboard nudging. Review already zooms. The [design canvas](../studio/src/editor.rs) currently fits the available area. Keep handles, snapping, polygon points and brush input aligned at every zoom.
-- [ ] Add alignment to the selection and equal distribution, persistent guides, rotation and finer crop positioning. Verify preview, hit testing, PNG and PDF together.
-- [ ] Improve illustration with stroke selection, smoothing, brush presets and optional pressure input. Consider gradients and reusable masks after the basic tools.
-- [ ] Evaluate conditional visibility and local layer overrides. Today color rules use exact matches and a one-card layout variation requires a separate template. Make the scope clear before edits affect other cards.
-
-### 7 · Assets and data reuse
-
-- [ ] Search and filter the library by name, type, deck usage and unused status. Link usage counts to the actual cards and layers.
-- [ ] Add batch relinking and missing-source review. Embedded assets travel with the project, while [source paths](../studio/src/resources.rs) last for the session.
-- [ ] Support copying cards or designs between existing decks with a mapping preview for differing dimensions, custom fields, templates and fonts. Preserve original IDs where possible and report conflicts.
-- [ ] For repeated workbook updates, offer a merge that keeps omitted cards. The current replacement flow removes them. Assess direct Sheets synchronization separately from the existing Codex workflow.
-
-### 8 · Print and release
-
-- [ ] Add bleed and safe-area previews, configurable gaps and margins, duplex calibration offsets and a test sheet. Today [sheet layout](../studio/src/imposition.rs) chooses spacing automatically on Letter or A4.
-- [ ] Batch-export PDFs for selected decks while respecting each deck’s size, paper and quantities. Game-wide PNG export already exists. Extend preflight to flag low effective image resolution and unsafe trim placement.
-- [ ] Verify physical size and front/back registration on a real printer. Run the [Windows workflow](../.github/workflows/studio.yml) on a clean hosted runner and repeat packaged-app checks. These checks can start immediately.
-- [ ] Consider recent projects, restoring workspace preferences and smaller project storage. Benchmark the current image-heavy case before changing the file format.
+Direct two-way sync makes sense when multiple people edit both copies between imports. It would need a saved sheet-to-deck mapping, last common revision, conflict review when both sides changed, explicit deletions and a separate decision to publish edits. A missing row could simply reflect a filter. Keep updates explicit for the current Codex Desktop workflow. Studio does not run a background Sheets connection.
 
 **Deferred by choice.** Original `.cwiz` compatibility remains below. Focus Canvas and Proof Wall remain in the [workspace backlog](workspace-backlog.md). The current model supports different sizes across decks. Mixed sizes within a single deck would require separate layout and printing decisions.
 
@@ -82,7 +44,7 @@ These are proposed milestones. The first two support maintaining a multi-deck ga
 
 ## 1. Project and deck model
 
-**Studio version 5.** Deck and card IDs persist across saves. Templates use face-specific IDs. Embedded images use IDs independent of their library positions. Name, Effect and Artwork remain built-in fields alongside custom columns.
+**Studio version 6.** Deck and card IDs persist across saves. Templates use face-specific IDs. Embedded images use IDs independent of their library positions. Name, Effect and Artwork remain built-in fields alongside custom columns.
 
 - [x] Give Studio decks, cards, templates, fields and imported images persistent IDs.
 - [x] Remove unused images from the library without reassigning references. Block removal while a card, custom image field or template on either face still references the image.
@@ -101,9 +63,9 @@ These are proposed milestones. The first two support maintaining a multi-deck ga
 
 ## 2. Spreadsheet and Excel
 
-**Excel exchange is available from File → Excel and Spreadsheet → Excel.** Export the current deck or all decks to an XLSX workbook. Import one worksheet at a time into a new deck or replace the current deck’s rows. The first nonempty row supplies the headers.
+**Excel exchange is available from File → Excel and Spreadsheet → Excel.** Export the current deck or all decks to an XLSX workbook. Review multiple sheets for new decks, or merge or replace rows in the current deck. The first nonempty row supplies the headers.
 
-- The review lists new and matched cards, removals and blank templates to create. Matching IDs preserve drawings and unmapped columns. Rows absent from the sheet are removed from the destination deck. Undo restores the previous deck in one step.
+- The review lists new and matched cards, removals and blank templates to create. Matching IDs preserve drawings and unmapped columns. Merge retains absent rows. Replacement removes them. Undo restores the previous deck in one step.
 - Format ID cells as text in Excel to preserve leading zeroes. Studio accepts text IDs, reads older numeric IDs and can generate missing IDs from a column or row numbers. Duplicate explicit IDs and invalid counts block import.
 - Artwork and templates use names or #IDs. Load images in the Library first. New template names create blank designs. Use the original Studio project when you want to keep layouts, embedded images, fonts and drawings.
 - Custom image headers use the prefix `[Image] `. The prefix `[Text] ` distinguishes text fields with reserved names. You can override the mappings in the review. Formula cells rely on values cached by the spreadsheet editor.

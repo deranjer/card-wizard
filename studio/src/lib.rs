@@ -566,11 +566,18 @@ impl eframe::App for Studio {
             CentralPanel::default().show(ui, |ui| self.bottom(ui));
         } else {
             if self.panels[2] {
-                let max = (ui.available_height() - 255.).max(148.);
+                let min = if self.tab == Tab::Spreadsheet
+                    && (self.grid.range || self.grid.transformed())
+                {
+                    202.
+                } else {
+                    148.
+                };
+                let max = (ui.available_height() - 255.).max(min);
                 Panel::bottom(("bottom", self.tab as u8))
                     .resizable(true)
                     .default_size(self.preferences.sizes[2 + self.tab as usize])
-                    .size_range(148.0..=max)
+                    .size_range(min..=max)
                     .show(ui, |ui| {
                         self.preferences.sizes[2 + self.tab as usize] = ui.available_height() + 4.;
                         self.bottom(ui);
