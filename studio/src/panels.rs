@@ -1196,13 +1196,13 @@ impl Studio {
                                     pick = Some(i)
                                 }
                                 ui.horizontal(|ui| {
-                                    if ui
-                                        .small_button(format!(
-                                            "{} uses",
-                                            self.state.game.asset_uses(i)
-                                        ))
-                                        .clicked()
-                                    {
+                                    let count = self.state.game.asset_uses(i);
+                                    let label = if count == 1 {
+                                        "1 use".to_owned()
+                                    } else {
+                                        format!("{count} uses")
+                                    };
+                                    if ui.small_button(label).clicked() {
                                         self.library.image_uses(i);
                                     }
                                     if i >= ART.len() {

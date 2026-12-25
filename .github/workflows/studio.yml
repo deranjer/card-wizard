@@ -21,11 +21,13 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
-      - run: ./package.ps1 -Destination ../Studio
+      - run: cargo fetch --locked --target x86_64-pc-windows-msvc
+      - run: ./package.ps1 -Destination ../StudioPackage
       - uses: actions/upload-artifact@v4
         with:
           name: CardWizardStudio
-          path: Studio.zip
+          path: StudioPackage.zip
+          if-no-files-found: error
   smoke:
     needs: build
     runs-on: windows-latest
@@ -35,7 +37,7 @@ jobs:
           name: CardWizardStudio
       - shell: pwsh
         run: |
-          Expand-Archive Studio.zip -DestinationPath Studio
+          Expand-Archive StudioPackage.zip -DestinationPath Studio
           $p = Start-Process ./Studio/CardWizardStudio.exe -ArgumentList '--smoke-test', 'check' -WindowStyle Hidden -Wait -PassThru
           if ($p.ExitCode -or !(Test-Path check/passed.txt)) { throw 'Smoke test failed' }
           Get-Content check/passed.txt
