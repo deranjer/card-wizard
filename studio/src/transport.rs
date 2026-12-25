@@ -217,7 +217,10 @@ mod tests {
         rx.recv_timeout(TIMEOUT).unwrap();
         live.poll(|call, _, tx| tx.send(Ok(Value::String(call.name))).unwrap());
         assert_eq!(client.join().unwrap().unwrap(), "get_project");
-        drop(live);
+        let mut studio = crate::Studio::new();
+        studio.live = Some(live);
+        studio.swap_project(crate::Studio::new());
+        assert!(studio.live.is_none());
         assert!(!path.join("session.json").exists());
         fs::remove_file(path.join("owner.lock")).unwrap();
         fs::remove_dir(path).unwrap();

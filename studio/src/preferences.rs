@@ -49,7 +49,8 @@ impl Studio {
         next.compact = self.compact;
         next.snap = self.snap;
         next.exchange = self.exchange.take();
-        next.live = self.live.take();
+        // A manual switch ends access to the previous document. During an
+        // MCP switch poll_live owns the link and advances its revision.
         *self = next;
     }
     pub(super) fn load_preferences(&mut self) {

@@ -179,10 +179,10 @@ impl Studio {
                     let path = exchange_path(&root, a, &["cwstudio"], false)?;
                     self.open_from(ctx, &path)?;
                 } else {
-                    *self = Self::with_game(Game {
+                    self.swap_project(Self::with_game(Game {
                         name: label(a)?,
                         decks: vec![Deck::blank(1)],
-                    });
+                    }));
                     self.saved.game.decks.clear();
                     self.dirty = true;
                     self.tool = Tool::Card;
