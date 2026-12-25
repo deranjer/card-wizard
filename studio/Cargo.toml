@@ -1,0 +1,36 @@
+[package]
+name = "card-wizard-studio"
+version = "0.1.0"
+edition = "2024"
+publish = false
+default-run = "card-wizard-studio"
+
+[dependencies]
+base64 = "0.23"
+getrandom = "0.4"
+craft-behavior = { git = "https://github.com/storytold/craft-libs.git", rev = "fd92ef21840ab639dfc4831637bd1e5fec64a35b" }
+eframe = { version = "=0.37.0", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+skrifa = "0.44"
+wuff = "0.2.10"
+rfd = "0.17"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+calamine = "0.40.0"
+rust_xlsxwriter = "0.107.0"
+flate2 = "1"
+png = "0.18"
+
+[profile.dev]
+debug = 0
+
+[patch.crates-io]
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }

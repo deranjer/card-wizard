@@ -1,0 +1,45 @@
+name: Studio Windows
+on:
+  push:
+    paths: ['studio/**', '.github/workflows/studio.yml', 'frontend/src/assets/fonts/**']
+  pull_request:
+    paths: ['studio/**', '.github/workflows/studio.yml', 'frontend/src/assets/fonts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable
+      - run: rustup default stable
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: ./package.ps1 -Destination ../Studio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CardWizardStudio
+          path: Studio.zip
+  smoke:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CardWizardStudio
+      - shell: pwsh
+        run: |
+          Expand-Archive Studio.zip -DestinationPath Studio
+          $p = Start-Process ./Studio/CardWizardStudio.exe -ArgumentList '--smoke-test', 'check' -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -or !(Test-Path check/passed.txt)) { throw 'Smoke test failed' }
+          Get-Content check/passed.txt
+          $list = '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | & ./Studio/card-wizard-mcp.exe | ConvertFrom-Json
+          if ($LASTEXITCODE -or $list.result.tools.name -notcontains 'get_project' -or $list.result.tools.name -notcontains 'update_cards') {
+            throw 'MCP tool discovery failed'
+          }
