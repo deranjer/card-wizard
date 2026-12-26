@@ -1,6 +1,6 @@
 # Card Wizard MCP tools
 
-Use [Studio setup](../studio/README.md#live-editing-with-codex-desktop) for installation and file access. The packaged server runs over stdio. The default mode forwards calls to the window displaying MCP live. Start it with --headless and an existing folder to edit a separate in-memory document.
+Use [Studio setup](studio.md#live-editing-with-codex-desktop) for installation and file access. The packaged server runs over stdio. The default mode forwards calls to the window displaying MCP live. Start it with --headless and an existing folder to edit a separate in-memory document.
 
 Call get_project before edits. Use the returned revision for writes and use new revisions from successful results. Re-read after any conflict. Numbers identify decks, assets, fonts and templates. Card IDs are strings. Templates have independent front and back IDs. Layers and strokes use zero-based indexes. Index zero is the bottom layer. The layer_schema tool provides the current enum names, defaults and binding examples.
 

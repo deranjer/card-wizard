@@ -1,6 +1,6 @@
 # Card Wizard | Docked Studio feature gap
 
-This is a source-level comparison of the Rust Studio, the original Go/Wails app and the Docked Studio prototype. The goal is to finish a game in one workspace, from card design through printed sheets. Equivalent workflows count even when controls have moved. See the [verification notes](studio-verification.md) for tests, measurements and remaining hardware checks.
+This tracks the Rust implementation of Docked Studio. The goal is to finish a game in one workspace, from card design through printed sheets. Equivalent workflows count even when controls have moved. See the [verification notes](studio-verification.md) for tests, measurements and remaining hardware checks.
 
 Studio writes **.cwstudio version 6** and reads versions 1 through 6. Use Save As to keep a copy for older builds. The phase list records delivery. The numbered sections below describe individual workflows.
 
@@ -9,19 +9,19 @@ Studio writes **.cwstudio version 6** and reads versions 1 through 6. Use Save A
 | Delivery | Available now |
 | --- | --- |
 | [Codex Desktop and MCP](studio-mcp.md) | Live and headless editing, revision checks, project and selection queries, bulk updates, templates, layers, resources, drawings, previews, validation, workbook and print output. Save explicitly. |
-| [5A · Workspace](../studio/src/lib.rs) | Layout menu, panel restore, pinned deck picker, separate navigation and action rows, compact Insert menu and [inspector key/value search](../studio/src/inspector_search.rs) with jumps to controls. |
-| [5B · Spreadsheet](../studio/src/sheet.rs) | Frozen header and ID column, full-height ID selection, drag sizing, double-click to fit, Fit all and saved widths. Deck dimensions link to size settings. |
-| [5C · Layers](../studio/src/panels.rs) | Hover eye and padlock, persistent hidden and locked indicators, independent row actions, layer count, drag ordering and a right-click ordering menu. |
+| [5A · Workspace](../src/lib.rs) | Layout menu, panel restore, pinned deck picker, separate navigation and action rows, compact Insert menu and [inspector key/value search](../src/inspector_search.rs) with jumps to controls. |
+| [5B · Spreadsheet](../src/sheet.rs) | Frozen header and ID column, full-height ID selection, drag sizing, double-click to fit, Fit all and saved widths. Deck dimensions link to size settings. |
+| [5C · Layers](../src/panels.rs) | Hover eye and padlock, persistent hidden and locked indicators, independent row actions, layer count, drag ordering and a right-click ordering menu. |
 
 ## Studio v6
 
 | Phase | How to use it | What to check |
 | --- | --- | --- |
-| [5D · Cards and decks](../studio/src/card_menu.rs) | Right-click a thumbnail or ID for insert, duplicate, move, delete or Change ID. Use Copies for print quantities. Duplicate a deck with or without rows. Copy stable template references. | Duplicate a drawn card, rename its ID and delete the original. Both faces keep independent drawings. The selected card follows moves. Removing the last card preserves templates. Update external IDs separately. |
-| [5E · Spreadsheet](../studio/src/grid.rs) | Range supports rectangular selection, keyboard navigation, editing, TSV clipboard and fill down. Find cards, right-click headers to filter, click to sort and reset to print order. Review XLSX sheets, CSV or TSV. | Paste into filtered rows. One undo restores the block. Hidden cards and print order stay unchanged. Invalid references reject the entire block. Paste needs existing destination rows. |
-| [6 · Designer](../studio/src/canvas.rs) | Zoom, pan, fit, nudge, place persistent guides, align and distribute a selection. Rotate, adjust crops, apply gradients and image masks. Use brush presets, smoothing and stroke selection. Add field-based visibility or override a layer on one card. | Check both faces in preview and export. Pressure uses reported touch force when available. Physical pen behavior depends on the device and driver. |
-| [7 · Reuse](../studio/src/transfer.rs) | Filter images and fonts, follow usage counts, review missing links and relink by filename. Preview card or design mapping between decks, including size, fonts, fields and ID conflicts. Merge workbook updates by ID. | Copy between two different deck sizes. Inspect scaled designs and field bindings. Merge a partial sheet and verify omitted cards remain. |
-| [8 · Print and release](../studio/src/production.rs) | Page setup controls gap, margin, safe area, edge-extended bleed and duplex offsets. Review trim and image resolution warnings. Batch-export selected decks. Reopen recent projects, restore layout preferences and store embedded bytes as base64. | See [verification](studio-verification.md) for benchmark, packaging and CI. Letter and A4 calibration files are ready. Physical measurement is reserved for a later printer session. |
+| [5D · Cards and decks](../src/card_menu.rs) | Right-click a thumbnail or ID for insert, duplicate, move, delete or Change ID. Use Copies for print quantities. Duplicate a deck with or without rows. Copy stable template references. | Duplicate a drawn card, rename its ID and delete the original. Both faces keep independent drawings. The selected card follows moves. Removing the last card preserves templates. Update external IDs separately. |
+| [5E · Spreadsheet](../src/grid.rs) | Range supports rectangular selection, keyboard navigation, editing, TSV clipboard and fill down. Find cards, right-click headers to filter, click to sort and reset to print order. Review XLSX sheets, CSV or TSV. | Paste into filtered rows. One undo restores the block. Hidden cards and print order stay unchanged. Invalid references reject the entire block. Paste needs existing destination rows. |
+| [6 · Designer](../src/canvas.rs) | Zoom, pan, fit, nudge, place persistent guides, align and distribute a selection. Rotate, adjust crops, apply gradients and image masks. Use brush presets, smoothing and stroke selection. Add field-based visibility or override a layer on one card. | Check both faces in preview and export. Pressure uses reported touch force when available. Physical pen behavior depends on the device and driver. |
+| [7 · Reuse](../src/transfer.rs) | Filter images and fonts, follow usage counts, review missing links and relink by filename. Preview card or design mapping between decks, including size, fonts, fields and ID conflicts. Merge workbook updates by ID. | Copy between two different deck sizes. Inspect scaled designs and field bindings. Merge a partial sheet and verify omitted cards remain. |
+| [8 · Print and release](../src/production.rs) | Page setup controls gap, margin, safe area, edge-extended bleed and duplex offsets. Review trim and image resolution warnings. Batch-export selected decks. Reopen recent projects, restore layout preferences and store embedded bytes as base64. | See [verification](studio-verification.md) for benchmark, packaging and CI. Letter and A4 calibration files are ready. Physical measurement is reserved for a later printer session. |
 
 ### Google Sheets synchronization assessment
 
@@ -54,7 +54,7 @@ Direct two-way sync makes sense when multiple people edit both copies between im
 - [x] Add copy counts, deck-defined text and image fields, per-card values, separate front and back assignments and deck defaults.
 - [x] Migrate version 1 Studio saves to version 2. Preserve drawings, embedded images, template assignments and the appearance of existing demo designs.
 
-**Verification.** Run `cargo test --offline` from `studio`. The [native workflow tests](../studio/src/files.rs) use temporary files and the same save and open functions as the desktop app. They bypass the operating system file pickers.
+**Verification.** Run `cargo test --offline` from the repository root. The [native workflow tests](../src/files.rs) use temporary files and the same save and open functions as the desktop app. They bypass the operating system file pickers.
 
 - [x] Reopen two populated decks with different sizes and a third empty deck. Compare duplicate names, counts, shared fronts, different backs, custom fields, paper settings, embedded artwork and drawings on both faces.
 - [x] Edit a shared template and one card, save a copy, save a second edit and verify the original file is unchanged.
@@ -164,9 +164,9 @@ Deferred from Phase 1. Studio continues to use `.cwstudio` and support version 1
 
 ## Source map
 
-| Question | Rust | Original reference |
-| --- | --- | --- |
-| What survives a save? | [Model](../studio/src/model.rs), [files](../studio/src/files.rs) | [Game schema](../internal/game/game-v1.schema.json), [archive](../internal/archive), [project](../internal/project) |
-| What can I edit? | [Panels](../studio/src/panels.rs), [editor](../studio/src/editor.rs) | [Deck settings and import](../frontend/src/components/DeckDetails.tsx), [sheet](../frontend/src/components/SpreadsheetView.tsx), [styles](../frontend/src/components/StyleEditor.tsx), [properties](../frontend/src/components/BottomControlBar.tsx) |
-| What gets rendered? | [Painting](../studio/src/paint.rs) | [Card renderer](../frontend/src/components/CardRender.tsx), [print preview](../frontend/src/components/PrintPreview.tsx), [PDF](../internal/pdf) |
-| What leaves the app? | [Production](../studio/src/production.rs), [layout](../studio/src/imposition.rs), [Excel](../studio/src/excel.rs) | [Game actions](../frontend/src/components/GameView.tsx), [file operations](../app.go), [Excel](../internal/xlsx) |
+| Question | Rust |
+| --- | --- |
+| What survives a save? | [Model](../src/model.rs), [files](../src/files.rs) |
+| What can I edit? | [Panels](../src/panels.rs), [editor](../src/editor.rs) |
+| What gets rendered? | [Painting](../src/paint.rs) |
+| What leaves the app? | [Production](../src/production.rs), [layout](../src/imposition.rs), [Excel](../src/excel.rs) |
