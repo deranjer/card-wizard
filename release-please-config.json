@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "e879d0e241673c1d4e2fe37257e72ba8ff1af308",
+  "packages": {
+    "studio": {
+      "release-type": "rust",
+      "component": "studio",
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "tag-separator": "-",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": false,
+      "draft": true
+    }
+  }
+}

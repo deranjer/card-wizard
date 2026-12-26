@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'studio/**'
+      - 'docs/studio-*.md'
+      - 'docs/workspace-backlog.md'
+      - '.github/workflows/studio*.yml'
+      - 'release-please-config.json'
+      - '.release-please-manifest.json'
 
 permissions:
   contents: write

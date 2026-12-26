@@ -1,0 +1,99 @@
+name: Studio packages
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['studio/**', '.github/workflows/studio*.yml', 'release-please-config.json', '.release-please-manifest.json', 'frontend/src/assets/fonts/**']
+  pull_request:
+    paths: ['studio/**', '.github/workflows/studio*.yml', 'release-please-config.json', '.release-please-manifest.json', 'frontend/src/assets/fonts/**']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            archive: CardWizardStudio-windows-x86_64.zip
+          - os: ubuntu-22.04
+            archive: CardWizardStudio-linux-x86_64.tar.gz
+          - os: macos-15
+            archive: CardWizardStudio-macos-aarch64.zip
+          - os: macos-15-intel
+            archive: CardWizardStudio-macos-x86_64.zip
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev libxi-dev libxrandr-dev libxcursor-dev
+      - run: rustup update stable
+      - run: rustup default stable
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - shell: pwsh
+        run: |
+          $triple = ((rustc -vV | Select-String '^host: ').Line -split ' ')[1]
+          cargo fetch --locked --target $triple
+          if ($LASTEXITCODE) { throw 'Dependency fetch failed' }
+          ./package.ps1 -Destination ../StudioPackage
+          $extension = if ($IsLinux) { 'tar.gz' } else { 'zip' }
+          Move-Item -LiteralPath "../StudioPackage.$extension" -Destination "../${{ matrix.archive }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            archive: CardWizardStudio-windows-x86_64.zip
+          - os: ubuntu-22.04
+            archive: CardWizardStudio-linux-x86_64.tar.gz
+          - os: macos-15
+            archive: CardWizardStudio-macos-aarch64.zip
+          - os: macos-15-intel
+            archive: CardWizardStudio-macos-x86_64.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+      - if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -eu
+          mkdir Studio
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            tar -xzf "${{ matrix.archive }}" -C Studio
+            gui=./Studio/card-wizard-studio
+          else
+            ditto -x -k "${{ matrix.archive }}" Studio
+            codesign --verify --strict "Studio/Card Wizard Studio.app"
+            gui="./Studio/Card Wizard Studio.app/Contents/MacOS/CardWizardStudio"
+          fi
+          "$gui" --smoke-test check
+          test -s check/passed.txt
+          echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | ./Studio/card-wizard-mcp > tools.json
+          python3 -c 'import json; assert {"get_project","update_cards"} <= {t["name"] for t in json.load(open("tools.json"))["result"]["tools"]}'
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive "${{ matrix.archive }}" -DestinationPath Studio
+          $p = Start-Process ./Studio/CardWizardStudio.exe -ArgumentList '--smoke-test', 'check' -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -or !(Test-Path check/passed.txt)) { throw 'Smoke test failed' }
+          Get-Content check/passed.txt
+          $list = '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | & ./Studio/card-wizard-mcp.exe | ConvertFrom-Json
+          if ($LASTEXITCODE -or $list.result.tools.name -notcontains 'get_project' -or $list.result.tools.name -notcontains 'update_cards') {
+            throw 'MCP tool discovery failed'
+          }
