@@ -3,9 +3,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'studio/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'src/**'
+      - 'tests/**'
+      - 'package.ps1'
+      - 'docs/studio.md'
+      - 'LICENSE'
       - '.github/workflows/studio*.yml'
-      - 'frontend/src/assets/fonts/**'
       - 'release-please-config.json'
       - '.release-please-manifest.json'
 
@@ -35,25 +40,25 @@ jobs:
           manifest-file: .release-please-manifest.json
           target-branch: main
       - uses: actions/checkout@v5
-        if: steps.release.outputs['studio--release_created'] == 'true'
+        if: steps.release.outputs['release_created'] == 'true'
         with:
           persist-credentials: false
       - uses: actions/download-artifact@v4
-        if: steps.release.outputs['studio--release_created'] == 'true'
+        if: steps.release.outputs['release_created'] == 'true'
         with:
           pattern: CardWizardStudio-*
           merge-multiple: true
           path: packages
       - name: Attach tested archives and publish the Studio draft
-        if: steps.release.outputs['studio--release_created'] == 'true'
+        if: steps.release.outputs['release_created'] == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs['studio--tag_name'] }}
-          RELEASE_SHA: ${{ steps.release.outputs['studio--sha'] }}
+          TAG: ${{ steps.release.outputs['tag_name'] }}
+          RELEASE_SHA: ${{ steps.release.outputs['sha'] }}
         shell: bash
         run: |
           set -euo pipefail
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("studio/Cargo.toml","rb"))["package"]["version"])')
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')
           [[ "$TAG" == "studio-v$version" && "$RELEASE_SHA" == "$GITHUB_SHA" ]]
           api="repos/$GITHUB_REPOSITORY/releases"
           id=$(gh api "$api?per_page=100" | jq -er --arg tag "$TAG" '.[] | select(.tag_name == $tag and .draft == true) | .id')
@@ -66,4 +71,4 @@ jobs:
             gh api --method POST "https://uploads.github.com/$api/$id/assets?name=$file" \
               -H 'Content-Type: application/octet-stream' --input "$file" | jq -e '.state == "uploaded" and .size > 0'
           done
-          gh api -X PATCH "$api/$id" -F draft=false -f make_latest=false --jq .html_url
+          gh api -X PATCH "$api/$id" -F draft=false -f make_latest=true --jq .html_url

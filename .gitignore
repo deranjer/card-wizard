@@ -1,11 +1,4 @@
-build/bin
-node_modules
-frontend/dist
-card_wizard.exe
-
-# Compiled binaries / Go test binaries
 *.exe
-*.test
 
 # OS cruft
 .DS_Store
@@ -23,6 +16,4 @@ Thumbs.db
 .env
 .env.*
 !.env.example
-
-# Vite transient config-load files
-frontend/*.timestamp-*.mjs
+/target/
