@@ -4,6 +4,7 @@
   "packages": {
     ".": {
       "release-type": "rust",
+      "changelog-type": "github",
       "component": "studio",
       "include-component-in-tag": true,
       "include-v-in-tag": true,
