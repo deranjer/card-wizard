@@ -2,6 +2,10 @@
 
 Design cards, manage decks, import spreadsheets and export print-ready PDFs in a native Rust desktop app.
 
+[Download Studio](https://github.com/deranjer/card-wizard/releases/latest) · [Documentation](https://deranjer.github.io/card-wizard/) · [First deck](docs/getting-started.md)
+
+Studio opens `.cwstudio` projects. Keep the [legacy app](https://github.com/deranjer/card-wizard/releases/tag/v0.6.0) for `.cwiz` files.
+
 ## Run from source
 
 Install stable Rust and run these commands from the repository root.
@@ -26,3 +30,7 @@ cargo build --release --locked
 ```
 
 See the [Studio guide](docs/studio.md), [MCP setup](docs/studio-mcp.md), [verification notes](docs/studio-verification.md) and [release process](docs/studio-releases.md).
+
+## Documentation
+
+The Fumadocs site builds from the Markdown in `docs/`, this README and TESTING.md. The desktop archives also ship `docs/studio.md` as their offline guide. Use Node 24 and run `cd website`, `npm ci` and `npm run dev`. Open http://localhost:3000/card-wizard/ and restart after editing the source Markdown. Run `npm run build` to export the site to `website/out/`. The Documentation workflow publishes changes on main to GitHub Pages.

@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/purple.css';
+@import 'fumadocs-ui/css/preset.css';
+
+.prose td { overflow-wrap: anywhere; min-width: 9rem; }
+.prose td:last-child { min-width: 16rem; }
