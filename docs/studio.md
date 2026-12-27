@@ -1,6 +1,6 @@
 # Card Wizard Studio
 
-Run CardWizardStudio.exe on Windows x64. The starter game opens immediately. Choose File → Open Studio and open Wayfarers.cwstudio for a sample with ten printed cards, two different backs and a partially filled second sheet. Press F1 for help.
+Launch CardWizardStudio.exe on Windows, card-wizard-studio on Linux or Card Wizard Studio.app on macOS. The starter game opens immediately. Choose File → Open Studio and open Wayfarers.cwstudio for a sample with ten printed cards, two different backs and a partially filled second sheet. Press F1 for help.
 
 ## Design and data
 
@@ -13,11 +13,25 @@ Run CardWizardStudio.exe on Windows x64. The starter game opens immediately. Cho
 
 Review deck → Preflight checks visible text boxes and missing image fields. Click a warning to edit. Proof shows each side in detail. Print sets paper and guides. Save PDF creates a portrait duplex PDF with mirrored back columns. Select 100% or Actual Size and long-edge flipping in the print dialog. Test one sheet on your printer first. Export PNG makes a new folder and saves both faces once per unique card.
 
+In Review → Proof, use Left and Right to navigate and **Both sides** to compare front and back at the same zoom.
+
+### Page setup
+
+In print preview, open **Page setup** for spacing, safe area, edge-extended bleed and back offsets. **Batch PDF** creates separate PDFs for the selected decks. Check low-resolution and trim warnings before printing.
+
+### Calibrate duplex printing
+
+Print Calibration-Letter.pdf or Calibration-A4.pdf at actual size, portrait, long-edge duplex. Measure 100 mm from first tick to last. Hold up to light with the back toward you. Move the back squares toward the front crosses in millimeters. Positive X moves right and positive Y moves down. Regenerate **Calibration PDF** with the corrections and check again.
+
+When checking a long-edge calibration print from the **front**, measure how far the back squares sit from the crosses. Add the observed rightward distance to Back X and subtract the downward distance from Back Y. For example, a back mark 0.5 mm right and 0.3 mm low calls for +0.5 mm X and −0.3 mm Y from zero. Apply the adjustment once, then generate a fresh calibration PDF. Offsets are stored per deck.
+
 ## Saving
 
 Ctrl+S saves. Ctrl+Shift+S saves a copy. Ctrl+Z and Ctrl+Y undo and redo. This build writes .cwstudio version 6 and reads versions 1 through 6. Save a copy if you also use older builds. Legacy .cwiz files remain out of scope.
 
-File → Autosave lets you disable recovery copies or choose an interval from 10 to 3600 seconds. The default is 60 seconds. Settings persist across sessions. Studio keeps a separate recovery copy even for untitled projects. Closing with pending changes offers Save, Discard and Cancel. Recovery copies live under `%LOCALAPPDATA%/CardWizardStudio/Recovery` on Windows or `$XDG_STATE_HOME/CardWizardStudio/Recovery` (normally `~/.local/state/CardWizardStudio/Recovery`) on Linux. Use File → Recover autosave to open a copy after a crash. Save it to a new project. Saving or discarding clears this session's snapshot. Older crash files can be removed manually after checking your saved copy.
+### Autosave and recovery
+
+File → Autosave lets you disable recovery copies or choose an interval from 10 to 3600 seconds. The default is 60 seconds. Settings persist across sessions. Studio keeps a separate recovery copy even for untitled projects. Closing with pending changes offers Save, Discard and Cancel. Recovery copies live under `%LOCALAPPDATA%/CardWizardStudio/Recovery` on Windows or `$XDG_STATE_HOME/CardWizardStudio/Recovery` (normally `~/.local/state/CardWizardStudio/Recovery`) on Linux and macOS. Use File → Recover autosave to open a copy after a crash. Save it to a new project. Saving or discarding clears this session's snapshot. Older crash files can be removed manually after checking your saved copy.
 
 ## Developer checks
 
@@ -25,13 +39,19 @@ From the repository root, run `cargo test --locked` and `cargo build --release -
 
 ## Live editing with Codex Desktop
 
-Register the packaged server once with the Codex CLI from the extracted folder.
+Register the packaged server once with the Codex CLI from the extracted folder. On Linux and macOS, use the terminal.
+
+```sh
+codex mcp add card-wizard -- "$PWD/card-wizard-mcp"
+codex mcp get card-wizard
+```
+
+On Windows, use PowerShell.
 
 ```powershell
 codex mcp add card-wizard -- (Resolve-Path ./card-wizard-mcp.exe).Path
 codex mcp get card-wizard
 ```
-
 
 Open this build of Studio and choose File → Enable MCP live editing. The MCP live badge shows which window is connected. Start a new Codex conversation and ask it to call get_project. Restart Desktop if it still lists an older tool catalog. Use the same user account for both processes. Only one window can be live at once.
 
@@ -77,21 +97,15 @@ Drag a layer name to reorder it, or right-click for **Bring to front**, **Bring 
 - Click a column heading to sort the view or right-click to filter. **Reset view** restores deck order. Use **Range** to drag a rectangle or Shift+arrow to extend it. Tab and Enter move the active cell. F2 edits, Escape cancels. Copy and paste tab-separated blocks within visible rows. Fill down uses the top row. Undo reverts a block together.
 - Scroll to zoom and middle-drag or Space-drag to pan. Open the percentage menu to fit and add guides. Nudge with arrow keys. Shift-click layers for alignment or distribution. Check the scope before changing a shared layer. A card override can change visibility, color or opacity for one card.
 - Filter Library items and open their usage counts to find references. Relink by filename after moving sources. Review mappings when copying a card or a design to a deck of another size.
-- In print preview, open **Page setup** for spacing, safe area, edge-extended bleed and back offsets. **Batch PDF** creates separate PDFs for the selected decks. Check low-resolution and trim warnings before printing.
-- Print Calibration-Letter.pdf or Calibration-A4.pdf at actual size, portrait, long-edge duplex. Measure 100 mm from first tick to last. Hold up to light with the back toward you. Move the back squares toward the front crosses in millimeters. Positive X moves right and positive Y moves down. Regenerate **Calibration PDF** with the corrections and check again.
+
+In Library → Images, use Previous and Next next to the tabs or scroll over the image grid. The count follows the active search and filters. Click the expand icon for a full-screen grid.
 
 ## Inspector pickers
 
 Open a source, rule, font, template or artwork picker and type a field name, category or value. Use Up and Down to move, Enter to apply or Escape to cancel. Values reflect the current card. Hover over clipped entries to read them in full. **Edit card value** jumps to the linked field. Changes to a shared template's source affect all linked cards.
 
-When checking a long-edge calibration print from the **front**, measure how far the back squares sit from the crosses. Add the observed rightward distance to Back X and subtract the downward distance from Back Y. For example, a back mark 0.5 mm right and 0.3 mm low calls for +0.5 mm X and −0.3 mm Y from zero. Apply the adjustment once, then generate a fresh calibration PDF. Offsets are stored per deck.
-
 ## Version and release checks
 
 The top bar and window title show the Studio application version. The project schema has its own version. Click the version for **Check for updates**, a link to releases and the automatic startup check setting. On startup the GUI checks the public GitHub releases API if the last successful check was at least a day ago. This sends no document content. A newer stable `studio-vX.Y.Z` release needs a matching package for this machine before Studio advertises it. Download and install updates manually.
 
-In Review → Proof, use Left and Right to navigate and **Both sides** to compare front and back at the same zoom.
-
 Windows packages contain CardWizardStudio.exe. Linux x86_64 packages contain card-wizard-studio. Mac packages contain Card Wizard Studio.app for Apple silicon or Intel. The macOS builds use an ad hoc signature for testing and do not have Developer ID notarization. The standalone card-wizard-mcp executable is included alongside the GUI. Workspace settings and the default Exchange folder use CardWizardStudio under LocalAppData on Windows, ~/Library/Application Support on macOS or XDG_DATA_HOME (default ~/.local/share) on Linux.
-
-In Library → Images, use Previous and Next next to the tabs or scroll over the image grid. The count follows the active search and filters. Click the expand icon for a full-screen grid.
