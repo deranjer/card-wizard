@@ -13,11 +13,12 @@ pub struct Asset {
     #[serde(with = "binary")]
     pub bytes: Vec<u8>,
 }
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Action {
     New,
     Open,
     Recent(usize),
+    Dropped(PathBuf),
     Recover,
     Save,
     SaveAs,
@@ -181,6 +182,35 @@ impl Studio {
         self.save_to(&path)?;
         Ok(true)
     }
+    pub(super) fn handle_project_drop(&mut self, ctx: &Context) {
+        let files = ctx.input_mut(|i| std::mem::take(&mut i.raw.dropped_files));
+        if files.is_empty() {
+            return;
+        }
+        ctx.request_repaint();
+        if self.confirm.is_some()
+            || self.job.is_some()
+            || self.excel.is_some()
+            || self.fill.is_some()
+            || self.transfer.is_some()
+            || self.library.busy()
+            || self.columns_open
+            || ctx.input(|i| i.viewport().close_requested())
+        {
+            self.status = "Finish the current operation before dropping a project.".into();
+            return;
+        }
+        if let [file] = files.as_slice()
+            && file
+                .path()
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("cwstudio"))
+        {
+            self.request(Action::Dropped(file.path().to_owned()), ctx);
+        } else {
+            self.status = "Drop one .cwstudio project at a time.".into();
+        }
+    }
     pub fn request(&mut self, action: Action, ctx: &Context) {
         if self.dirty && !matches!(action, Action::Save | Action::SaveAs) {
             self.confirm = Some(action);
@@ -221,6 +251,7 @@ impl Studio {
                     self.restore_copy(ctx, &path)?;
                 }
             }
+            Action::Dropped(path) => self.open_from(ctx, &path)?,
             Action::Recent(index) => {
                 let path = self
                     .preferences
@@ -239,7 +270,7 @@ impl Studio {
         Ok(())
     }
     pub fn confirm_dialog(&mut self, ctx: &Context) {
-        if let Some(action) = self.confirm {
+        if let Some(action) = self.confirm.clone() {
             Modal::new(Id::unique("unsaved")).show(ctx, |ui| {
                 ui.heading(if action == Action::Quit {
                     "Save changes before closing?"
@@ -247,6 +278,9 @@ impl Studio {
                     "Save changes before continuing?"
                 });
                 ui.label(&self.state.game.name);
+                if let Action::Dropped(path) = &action {
+                    ui.label(format!("Opening {}", path.display()));
+                }
                 ui.horizontal(|ui| {
                     if ui.button("Cancel").clicked() {
                         self.confirm = None;
@@ -500,6 +534,111 @@ impl Studio {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[derive(Debug)]
+    struct TestDrop(PathBuf);
+    impl DroppedFile for TestDrop {
+        fn path(&self) -> &Path {
+            &self.0
+        }
+        fn bytes(&self) -> Result<Vec<u8>, String> {
+            fs::read(&self.0).map_err(|e| e.to_string())
+        }
+    }
+    fn drop_files(app: &mut Studio, ctx: &Context, paths: &[&Path]) {
+        let input = RawInput {
+            dropped_files: paths
+                .iter()
+                .map(|p| Arc::new(TestDrop(p.to_path_buf())) as DroppedFileHandle)
+                .collect(),
+            ..Default::default()
+        };
+        ctx.run_ui(input, |_| app.handle_project_drop(ctx))
+            .textures_delta
+            .clear();
+    }
+
+    #[test]
+    fn drop_opens_one_project_and_preserves_thumbnail_size() {
+        let ctx = Context::default();
+        let mut app = Studio::new();
+        let path = test_path("drop").with_extension("CWSTUDIO");
+        app.snapshot(&path).unwrap();
+        app.preferences.thumbnail_percent = 75;
+        drop_files(&mut app, &ctx, &[&path, &path]);
+        assert!(app.path.is_none());
+        drop_files(&mut app, &ctx, &[Path::new("image.png")]);
+        assert!(app.status.contains(".cwstudio"));
+        drop_files(&mut app, &ctx, &[&path]);
+        assert_eq!(app.path.as_ref(), Some(&path));
+        assert_eq!(app.preferences.thumbnail_percent, 75);
+        assert!(!app.dirty);
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn dropped_project_waits_for_save_discard_or_cancel() {
+        for choice in ["Cancel", "Save", "Discard"] {
+            let ctx = Context::default();
+            let mut app = Studio::new();
+            let current = test_path("current");
+            let next = test_path("next");
+            app.snapshot(&next).unwrap();
+            app.save_to(&current).unwrap();
+            let original = fs::read(&current).unwrap();
+            app.state.game.name = "Edited".into();
+            app.dirty = true;
+            drop_files(&mut app, &ctx, &[&next]);
+            drop_files(&mut app, &ctx, &[&current]);
+            assert!(app.confirm == Some(Action::Dropped(next.clone())));
+            assert_eq!(app.path.as_ref(), Some(&current));
+            let mut pos = Pos2::ZERO;
+            for step in 0..6 {
+                let mut events = vec![Event::PointerMoved(pos)];
+                if step >= 4 {
+                    events.push(Event::PointerButton {
+                        pos,
+                        pressed: step == 4,
+                        button: PointerButton::Primary,
+                        modifiers: Modifiers::NONE,
+                    });
+                }
+                let mut out = ctx.run_ui(
+                    RawInput {
+                        events,
+                        ..Default::default()
+                    },
+                    |_| app.confirm_dialog(&ctx),
+                );
+                out.textures_delta.clear();
+                if step == 2 {
+                    pos = out
+                        .shapes
+                        .iter()
+                        .find_map(|shape| match &shape.shape {
+                            epaint::Shape::Text(t) if t.galley.text() == choice => {
+                                Some(t.pos + vec2(8., 6.))
+                            }
+                            _ => None,
+                        })
+                        .unwrap();
+                }
+            }
+            assert!(app.confirm.is_none(), "{choice}");
+            assert_eq!(app.dirty, choice == "Cancel");
+            assert_eq!(
+                app.path.as_ref(),
+                Some(if app.dirty { &current } else { &next })
+            );
+            let saved = fs::read(&current).unwrap();
+            if choice == "Save" {
+                assert_eq!(decode(&saved).unwrap().game.name, "Edited");
+            } else {
+                assert_eq!(saved, original);
+            }
+            fs::remove_file(current).unwrap();
+            fs::remove_file(next).unwrap();
+        }
+    }
     #[test]
     fn autosave_preferences_and_close_warning() {
         let ctx = Context::default();

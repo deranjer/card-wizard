@@ -656,6 +656,8 @@ impl eframe::App for Studio {
         {
             self.finish()
         }
+        // Include edits committed on the drop frame in the save decision.
+        self.handle_project_drop(&ctx);
         self.autosave(&ctx);
         self.store_preferences();
     }
@@ -750,6 +752,7 @@ pub fn run() -> eframe::Result {
         concat!("Card Wizard Studio v", env!("CARGO_PKG_VERSION")),
         eframe::NativeOptions {
             viewport: ViewportBuilder::default()
+                .with_drag_and_drop(true)
                 .with_inner_size([1380., 920.])
                 .with_min_inner_size([860., 620.]),
             ..Default::default()

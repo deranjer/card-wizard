@@ -14,4 +14,10 @@ Select an editable image layer on the canvas. The Library now says **Apply to te
 - Use **Filter → Used in this deck** to narrow the grid. **Unused** finds images with no references.
 - **Reload** refreshes linked files from this session. If you moved the source folder, choose **Relink** and check the filename matches before applying them.
 
+## Remove an imported image
+
+In **Library → Images**, select **Unused** and click the trash icon beneath an image, or right-click the thumbnail and choose **Remove from library**. The source file stays on disk. Press **Ctrl+Z** to undo removal.
+
+If the trash icon is disabled, click the use count and change each reference first. Built-in images stay in the library.
+
 Save the **.cwstudio** project to keep embedded artwork. The Excel workbook carries data and references. It cannot restore the image files by itself.

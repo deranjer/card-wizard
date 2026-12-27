@@ -948,13 +948,15 @@ impl Studio {
         let mut picked = None;
         let mut request = None;
         let h = if large && self.review {
-            246. * self.output.grid_zoom + 8.
-        } else if large {
-            254.
+            246. * self.output.grid_zoom
         } else {
-            (ui.available_height() - 3.).clamp(45., 230.)
+            let base = if large {
+                246.
+            } else {
+                (ui.available_height() - 11.).max(37.)
+            };
+            base * f32::from(self.preferences.thumbnail_percent.clamp(25, 200)) / 100.
         };
-        let h = h - 8.;
         let mut contents = |ui: &mut Ui| {
             for n in 0..d.cards.len() {
                 let (r, res) =
@@ -992,7 +994,8 @@ impl Studio {
                     ui.horizontal_wrapped(&mut contents);
                 });
         } else {
-            ScrollArea::horizontal().show(ui, |ui| ui.horizontal(&mut contents));
+            ScrollArea::new([true, self.preferences.thumbnail_percent > 100])
+                .show(ui, |ui| ui.horizontal(&mut contents));
         }
         if let Some(request) = request {
             self.apply_card_request(request);
@@ -1070,6 +1073,17 @@ impl Studio {
                 d.add_card();
                 self.end_preview();
                 self.tool = Tool::Card;
+            }
+            if self.tab == Tab::Cards {
+                ui.separator();
+                ui.add(
+                    Slider::new(&mut self.preferences.thumbnail_percent, 25..=200)
+                        .text("Thumbnail size")
+                        .suffix("%"),
+                );
+                if ui.small_button("Reset").clicked() {
+                    self.preferences.thumbnail_percent = 100;
+                }
             }
             if self.tab == Tab::Spreadsheet {
                 ui.separator();
@@ -1221,6 +1235,12 @@ impl Studio {
                                             }
                                             response.dnd_set_drag_payload(AssetDrop(i));
                                             let response = response.on_hover_text(n);
+                                            if i >= ART.len() {
+                                                response.context_menu(|ui| {
+                                                    ui.set_max_width(260.);
+                                                    self.image_actions(ui, i);
+                                                });
+                                            }
                                             if response.clicked() {
                                                 pick = Some(i)
                                             }
@@ -1235,6 +1255,11 @@ impl Studio {
                                                     self.library.image_uses(i);
                                                 }
                                                 if i >= ART.len() {
+                                                    if Icon::Trash.compact(ui, count == 0, "Remove from library")
+                                                        .on_disabled_hover_text("Click the use count to find references. Unlink them first.")
+                                                        .clicked() {
+                                                        self.remove_library_image(i);
+                                                    }
                                                     ui.menu_button("…", |ui| {
                                                         ui.set_max_width(260.);
                                                         self.image_actions(ui, i);
@@ -1425,6 +1450,40 @@ mod layer_tests {
         );
         out.textures_delta.clear();
     }
+    #[test]
+    fn cards_scale_with_panel_height_and_thumbnail_setting() {
+        let ctx = Context::default();
+        setup(&ctx);
+        let mut app = Studio::new();
+        let before = app.state.clone();
+        let mut height = |panel, percent| {
+            app.preferences.thumbnail_percent = percent;
+            let mut out = ctx.run_ui(
+                RawInput {
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1100., panel))),
+                    ..Default::default()
+                },
+                |ui| app.gallery(ui, false),
+            );
+            out.textures_delta.clear();
+            out.shapes
+                .iter()
+                .find_map(|shape| match &shape.shape {
+                    epaint::Shape::Rect(r) if r.stroke.color == PURPLE => {
+                        Some(r.rect.height() - 8.)
+                    }
+                    _ => None,
+                })
+                .expect("selected card outline")
+        };
+        let fit = height(400., 100);
+        assert!(fit > 350.);
+        assert!(height(300., 100) < fit);
+        assert!((height(400., 50) - fit * 0.5).abs() < 1.);
+        assert!((height(400., 150) - fit * 1.5).abs() < 1.);
+        assert!(app.state.same_document(&before));
+    }
+
     #[test]
     fn layer_actions_are_independent_of_selection_and_each_other() {
         for width in [146., 222., 320.] {

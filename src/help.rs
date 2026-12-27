@@ -51,17 +51,17 @@ impl Studio {
             ui.separator();
             let entries=match topic{
                 Topic::Design=>[
-                    ("Shared templates","Select a template to preview it. Editing a layer changes all linked cards. Duplicate the template and assign the copy to make a one-card variant."),
+                    ("Shared templates","In Cards, adjust Thumbnail size or drag the panel’s top edge. Select a template to preview it. Editing a layer changes all linked cards. Duplicate the template and assign the copy to make a one-card variant."),
                     ("Canvas","Scroll to zoom. Middle-drag or hold Space and drag to pan. Open the percentage menu to fit or place guides. Use arrow keys to nudge. Use Layout to show panels or restore the workspace. Search the inspector by key or value. Choose a result to jump, press Enter for the first match or Esc to clear. Shift-click layers to move or resize together. Group in the inspector and reuse via Components. Hover a layer row to hide it with the eye or lock it with the padlock. Active icons stay visible. Right-click a layer name for stacking commands. Hold Alt to bypass snapping. Select a shape and use Edit points to adjust its outline. Escape exits point editing."),
                     ("Drawing","Select an image before Draw to anchor strokes to it. Choose Whole card for freehand marks. Drawings belong to this card and face. Erase stroke removes an entire line."),
-                    ("Shortcuts","Ctrl+S saves. Ctrl+Shift+S saves a copy. Ctrl+Z and Ctrl+Y undo and redo. F1 opens help. File → Autosave controls recovery copies. The default is every minute. File → Recover autosave opens a copy.")],
+                    ("Shortcuts","Drop a .cwstudio file onto Studio to open it. Ctrl+S saves. Ctrl+Shift+S saves a copy. Ctrl+Z and Ctrl+Y undo and redo. F1 opens help. File → Autosave controls recovery copies. The default is every minute. File → Recover autosave opens a copy.")],
                 Topic::Data=>[
                     ("Card data","Set deck dimensions, defaults and paper in Card data. Set Copies to the quantity you want printed."),
                     ("Spreadsheet","Use Fill to copy one cell across a range. Add fields from Columns. Drag a header divider to resize, double-click it to fit one column, or choose Fit all. Right-click a thumbnail or ID to manage a card. Click a header to sort or right-click to filter. In Range, drag across cells, copy or paste a block, or fill down. F2 edits one cell. Use a field as the source of a text or image layer. Compact cells accept names or #IDs."),
                     ("Excel","Import XLSX, CSV or TSV. Merge by ID to keep omitted cards or replace to remove them. Matching IDs retain drawings. Inspect removals before applying."),
                     ("Generate sample data","Copy the prompt below, add a game idea, then paste the tab-separated result into Excel.")],
                 Topic::Assets=>[
-                    ("Images","Scroll the Library grid or use Previous and Next beside the tabs. Expand the panel to see more rows. Import multiple images in Library. A purple outline marks the selection. Numbers show references. Choose an image layer to change its fixed artwork, or Card data to change one card."),
+                    ("Images","Scroll the Library grid or use Previous and Next beside the tabs. Expand the panel to see more rows. Import multiple images in Library. A purple outline marks the selection. Click the use count to find references. Use the trash icon to remove unused imported images. Choose an image layer to change its fixed artwork, or Card data to change one card."),
                     ("Replacement","Replace everywhere updates all references. Reload uses local source paths during this session. Embedded images work after reopening."),
                     ("Fonts","Import TTF, OTF, WOFF or WOFF2 in Library → Fonts. Select a text layer and apply the face. Imported fonts belong to one deck."),
                     ("Portability","Save as .cwstudio to include artwork, imported fonts and layers. Excel carries data and names only.")],
