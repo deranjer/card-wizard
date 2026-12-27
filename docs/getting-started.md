@@ -19,7 +19,11 @@ Studio uses **.cwstudio** projects. Keep your previous version of Card Wizard fo
 2. Choose **File → Open Studio** and select **Wayfarers.cwstudio** in the extracted folder.
 3. Press **Ctrl+Shift+S** and save a copy in your projects folder. Keep the original for comparison.
 
+You can also drop one **.cwstudio** file onto the Studio window. If you have unsaved edits, choose **Save**, **Discard**, or **Cancel** before switching projects.
+
 ## Change one card
+
+In **Cards**, drag the top edge of the panel to give the thumbnails more room. Adjust **Thumbnail size** to fit more cards or see details. **Reset** returns to 100%. Studio remembers this setting across projects. Printed dimensions stay the same.
 
 Select **Places** and open the spreadsheet. Click a card ID, select its name cell and press **F2**. Type a new name and press **Enter**. Check the front in the preview.
 

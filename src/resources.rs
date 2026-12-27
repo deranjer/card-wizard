@@ -313,10 +313,14 @@ impl Studio {
             .clicked()
         {
             ui.close();
-            if let Err(e) = self.remove_image(id) {
-                self.status = e;
-            }
+            self.remove_library_image(id);
         }
+    }
+    pub fn remove_library_image(&mut self, id: usize) {
+        self.status = match self.remove_image(id) {
+            Ok(()) => "Image removed from project. Undo to restore it.".into(),
+            Err(e) => e,
+        };
     }
 }
 
