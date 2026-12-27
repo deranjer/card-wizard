@@ -5,6 +5,7 @@ on:
     paths: &docs
       - 'website/**'
       - 'docs/**'
+      - 'src/guides.rs'
       - 'README.md'
       - 'TESTING.md'
       - '.github/workflows/docs.yml'

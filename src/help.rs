@@ -7,6 +7,18 @@ pub enum Topic {
     Print,
 }
 const PROMPT: &str = "Create a spreadsheet for my card game. Return tab-separated values with one header row and one row per unique card. Use these columns in order: ID, Count, Front Style, Back Style, Name, Effect. Use unique lowercase hyphenated text IDs, positive integer counts, and short rules text. Keep style cells blank for default templates. Put any extra text fields in separate columns after Effect. Do not include formulas or commentary. My game idea is ";
+impl Topic {
+    fn guide(self, fonts: bool) -> guides::Guide {
+        match self {
+            Self::Design => guides::LAYERS,
+            Self::Data => guides::DATA,
+            Self::Assets if fonts => guides::FONTS,
+            Self::Assets => guides::IMAGES,
+            Self::Print => guides::PRINT,
+        }
+    }
+}
+
 impl Studio {
     pub fn show_help(&mut self) {
         self.help = Some(if self.review {
@@ -27,6 +39,15 @@ impl Studio {
         let mut open = true;
         Window::new("Studio help").open(&mut open).default_width(470.).show(ctx,|ui|{
             ui.horizontal_wrapped(|ui|{for t in [Topic::Design,Topic::Data,Topic::Assets,Topic::Print]{ui.selectable_value(topic,t,format!("{t:?}"));}});
+            ui.separator();
+            ui.horizontal_wrapped(|ui| {
+                ui.weak("Online guides");
+                topic.guide(self.font_view).link(ui);
+                if *topic == Topic::Assets {
+                    topic.guide(!self.font_view).link(ui);
+                }
+                guides::TROUBLESHOOTING.link(ui);
+            });
             ui.separator();
             let entries=match topic{
                 Topic::Design=>[
@@ -55,6 +76,48 @@ impl Studio {
         });
         if !open {
             self.help = None;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn f1_opens_contextual_help_without_browser_commands() {
+        let mut app = Studio::new();
+        app.panels[2] = true;
+        app.tool = Tool::Object;
+        for (tab, review, expected) in [
+            (Tab::Cards, false, Topic::Design),
+            (Tab::Spreadsheet, false, Topic::Data),
+            (Tab::Library, false, Topic::Assets),
+            (Tab::Library, true, Topic::Print),
+        ] {
+            app.tab = tab;
+            app.review = review;
+            app.help = None;
+            let input = RawInput {
+                events: vec![Event::Key {
+                    key: Key::F1,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: Modifiers::NONE,
+                }],
+                ..Default::default()
+            };
+            let mut frame = Context::default().run_ui(input, |ui| app.help_dialog(ui.ctx()));
+            frame.textures_delta.clear();
+            assert_eq!(app.help, Some(expected));
+            assert!(
+                !frame
+                    .platform_output
+                    .commands
+                    .iter()
+                    .any(|command| matches!(command, OutputCommand::OpenUrl(_)))
+            );
         }
     }
 }

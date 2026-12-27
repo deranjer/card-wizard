@@ -446,6 +446,7 @@ impl Studio {
             faces.push(t);
             self.browse(id);
         }
+        guides::TEMPLATES.link(ui);
     }
     pub fn names(&self) -> BTreeMap<usize, String> {
         ART.iter()
@@ -1048,6 +1049,13 @@ impl Studio {
                 if icon.compact(ui, true, hint).clicked() {
                     self.full = !self.full;
                 }
+                match self.tab {
+                    Tab::Cards => guides::TEMPLATES,
+                    Tab::Spreadsheet => guides::DATA,
+                    Tab::Library if self.font_view => guides::FONTS,
+                    Tab::Library => guides::IMAGES,
+                }
+                .button(ui);
             });
         });
         ui.separator();
