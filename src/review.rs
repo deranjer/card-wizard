@@ -80,6 +80,7 @@ impl Studio {
             ] {
                 ui.selectable_value(&mut self.output.view, view, title);
             }
+            guides::PRINT.button(ui);
         });
         ui.separator();
         ui.horizontal_wrapped(|ui| {
@@ -288,6 +289,7 @@ impl Studio {
                 if ui.button("Reset page settings").clicked() {
                     *settings = Default::default();
                 }
+                guides::CALIBRATION.link(ui);
             });
             if ui.button("Calibration PDF…").clicked()
                 && let Some(path) = rfd::FileDialog::new()
@@ -554,6 +556,9 @@ impl Studio {
             d.cards.len()
         ));
         ui.label("Both faces · Overflow, missing images, artwork below 300 dpi and text outside the safe area. Click to edit.");
+        if !warnings.is_empty() {
+            guides::TROUBLESHOOTING.link(ui);
+        }
         let mut edit = None;
         ScrollArea::vertical().show_rows(ui, 30., warnings.len(), |ui, range| {
             for &(row, back, i, msg) in &warnings[range] {

@@ -59,7 +59,10 @@ fn flag(v: bool) -> &'static str {
 
 impl Studio {
     pub(super) fn searchable_inspector(&mut self, ui: &mut Ui) {
-        panels::heading(ui, "INSPECTOR");
+        ui.horizontal(|ui| {
+            panels::heading(ui, "INSPECTOR");
+            guides::LAYERS.button(ui);
+        });
         let mut enter = false;
         ui.horizontal(|ui| {
             ui.add(

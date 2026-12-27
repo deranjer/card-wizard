@@ -34,3 +34,9 @@ See the [Studio guide](docs/studio.md), [MCP setup](docs/studio-mcp.md), [verifi
 ## Documentation
 
 The Fumadocs site builds from the Markdown in `docs/`, this README and TESTING.md. The desktop archives also ship `docs/studio.md` as their offline guide. Use Node 24 and run `cd website`, `npm ci` and `npm run dev`. Open http://localhost:3000/card-wizard/ and restart after editing the source Markdown. Run `npm run build` to export the site to `website/out/`. The Documentation workflow publishes changes on main to GitHub Pages.
+
+### Illustrated guides
+
+Capture the Wayfarers sample in a 1440 × 960 Studio window. Save the original PNG in `website/public/screenshots/`. Define the visible region, highlight rectangles, numbered badges and captions in `website/app/screenshot.tsx` at half the capture coordinates. Register the guide heading in `website/prepare-docs.mjs`. Screenshots and overlays ship only on the website.
+
+Keep browser destinations in `src/guides.rs`. The documentation build checks those paths and section anchors against the static export. F1 opens the built-in text help without launching a browser.

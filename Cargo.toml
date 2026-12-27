@@ -9,7 +9,7 @@ default-run = "card-wizard-studio"
 base64 = "0.23"
 getrandom = "0.4"
 craft-behavior = { git = "https://github.com/storytold/craft-libs.git", rev = "fd92ef21840ab639dfc4831637bd1e5fec64a35b" }
-eframe = { version = "=0.37.0", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+eframe = { version = "=0.37.0", default-features = false, features = ["default_fonts", "glow", "links", "wayland", "x11"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 skrifa = "0.44"
 wuff = "0.2.10"

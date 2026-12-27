@@ -437,6 +437,7 @@ impl Studio {
             self.next_save = None;
         }
         ui.weak("Use Save to update the project file.");
+        guides::RECOVERY.link(ui);
     }
     pub fn autosave(&mut self, ctx: &Context) {
         use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};

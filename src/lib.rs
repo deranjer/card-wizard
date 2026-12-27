@@ -10,6 +10,7 @@ mod editor;
 mod excel;
 mod files;
 mod grid;
+mod guides;
 mod help;
 mod icons;
 mod imposition;
@@ -402,6 +403,7 @@ impl Studio {
                         if let Some(link)=&mut self.live{link.changed();}
                     }
                 }
+                guides::MCP.link(ui);
                 ui.separator();
                 self.excel_menu(ui);
                 self.output_menu(ui);
@@ -409,6 +411,7 @@ impl Studio {
                     self.show_help();
                     ui.close();
                 }
+                guides::HOME.link(ui);
                 if let Some(path) = &self.path {
                     ui.add(
                         Label::new(path.file_name().unwrap_or_default().to_string_lossy())

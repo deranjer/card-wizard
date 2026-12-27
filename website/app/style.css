@@ -4,3 +4,33 @@
 
 .prose td { overflow-wrap: anywhere; min-width: 9rem; }
 .prose td:last-child { min-width: 16rem; }
+
+.studio-shot {
+  margin: 1.5rem 0;
+  background: var(--color-fd-card);
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+.shot-preview { display: block; width: 100%; cursor: zoom-in; position: relative; }
+.shot-preview:focus-visible { outline-offset: -3px; }
+.shot-preview span {
+  display: flex; justify-content: center; gap: 0.35rem;
+  align-items: center; background: #141621; color: white; padding: 0.4rem;
+  font-size: 0.8rem;
+}
+.studio-shot ol { padding: 1rem; display: grid; gap: 0.6rem; }
+.studio-shot li { display: flex; align-items: baseline; gap: 0.6rem; counter-increment: shot; }
+.studio-shot li::before {
+  content: counter(shot); font-weight: bold; text-align: center;
+  flex: 0 0 1.45rem; line-height: 1.45rem; border-radius: 50%; font-size: 0.8rem;
+  background: #62f4d9; color: #09181b;
+}
+.studio-shot dialog[open] {
+  margin: auto; max-width: 96vw; max-height: 95dvh; display: flex; flex-direction: column;
+  background: #171925; color: white; border-radius: 0.75rem;
+}
+.studio-shot dialog::backdrop { background: #050713cf; }
+.shot-heading { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 1rem; gap: 1rem; }
+.shot-heading button { cursor: pointer; padding: 0.25rem; }
