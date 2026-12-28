@@ -329,7 +329,7 @@ dependencies = [
 
 [[package]]
 name = "card-wizard-studio"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "base64",
  "calamine",

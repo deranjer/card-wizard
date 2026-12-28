@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 (2026-12-28)
+
+## What's Changed
+* ci(studio): generate release notes from merged pull requests by @deranjer in https://github.com/deranjer/card-wizard/pull/24
+
+
+**Full Changelog**: https://github.com/deranjer/card-wizard/compare/studio-v0.3.0...studio-v0.3.1
+
 ## [0.3.0](https://github.com/deranjer/card-wizard/compare/studio-v0.2.0...studio-v0.3.0) (2026-12-27)
 
 
